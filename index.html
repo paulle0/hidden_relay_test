@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Relay</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1rem; }
+  [hidden] { display: none !important; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 .25rem; }
+  label { display: block; font-weight: 600; margin-top: 1rem; }
+  small { opacity: .75; }
+  input, textarea { box-sizing: border-box; width: 100%; padding: .5rem; font: .85rem/1.5 ui-monospace, monospace; }
+  textarea { resize: vertical; }
+  button { font: inherit; padding: .4rem 1rem; cursor: pointer; }
+  button:disabled { cursor: default; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  ul { list-style: none; margin: .5rem 0; padding: 0; overflow-wrap: anywhere; }
+  .row { display: flex; gap: .5rem; align-items: center; }
+  .error { color: light-dark(#b00020, #ff8a8a); min-height: 1.5em; margin: .25rem 0; overflow-wrap: anywhere; }
+  #npub { overflow-wrap: anywhere; flex: 1; }
+  #status li::before { content: "● "; color: #c80; }
+  #status li[data-status="listening"]::before { color: #2a2; }
+  #status li[data-status="failed"]::before, #status li[data-status="refused"]::before { color: #d33; }
+  #log { font: .8rem/1.6 ui-monospace, monospace; max-height: 16rem; overflow-y: auto; }
+</style>
+</head>
+<body>
+<h1>Hidden Relay</h1>
+
+<form id="login">
+  <label for="nsec">nsec of the hidden relay</label>
+  <div class="row">
+    <input id="nsec" type="password" autocomplete="current-password" placeholder="nsec1…" required>
+    <button>Login</button>
+  </div>
+  <p id="login-error" class="error" role="alert"></p>
+  <small>The nsec is only kept in memory. After reloading the page you have to log in again.</small>
+</form>
+
+<main id="main" hidden>
+  <div class="row">
+    <code id="npub"></code>
+    <button id="logout">Logout</button>
+  </div>
+
+  <fieldset id="settings">
+    <label for="relays">Rendezvous relays</label>
+    <textarea id="relays" rows="3" spellcheck="false"></textarea>
+    <small>One URL per line</small>
+
+    <label for="whitelist">White-listed npubs</label>
+    <textarea id="whitelist" rows="4" spellcheck="false" placeholder="npub1…"></textarea>
+    <small>One npub per line. Requests from anyone else are ignored.</small>
+  </fieldset>
+  <p id="settings-error" class="error" role="alert"></p>
+
+  <label for="nrv">Address of this hidden relay</label>
+  <div class="row">
+    <input id="nrv" readonly>
+    <button id="copy">Copy</button>
+  </div>
+
+  <h2>Relay: <span id="state">Stopped</span></h2>
+  <button id="start">Start</button>
+  <button id="stop" hidden>Stop</button>
+  <ul id="status"></ul>
+  <p>Stored events: <span id="count">0</span></p>
+
+  <h2>Log</h2>
+  <ul id="log"></ul>
+</main>
+
+<script src="lib/nostr-tools.js"></script>
+<script src="store.js"></script>
+<script src="relay.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
