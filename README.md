@@ -14,8 +14,10 @@ Open `index.html` from the file system, or put the files on any static web host.
 
 ## Good to know
 
-- The nsec is only kept in memory. Settings are kept in `localStorage`, events in IndexedDB, both per
-  public key and unencrypted. The browser keeps them per origin, so a hosted copy does not see the events
+- The nsec is kept unencrypted in `localStorage` until you log out, so you stay logged in across sessions.
+  Anyone with access to the browser profile, and any script on the same origin, can read it.
+- Settings are kept in `localStorage`, events in IndexedDB, both per public key and unencrypted. Logging
+  out does not delete them. The browser keeps them per origin, so a hosted copy does not see the events
   of a local copy.
 - White-listed npubs can publish events by any author, as long as the signature is valid.
 - A filter returns at most 1000 events (500 without `limit`), newest first.

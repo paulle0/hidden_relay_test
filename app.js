@@ -3,6 +3,7 @@
 
 const $ = (id) => document.getElementById(id);
 const DEFAULT_RELAYS = ["wss://nos.lol"];
+const NSEC_KEY = "hidden-relay-nsec"; // localStorage key of the logged in nsec
 
 let secretKey, pubkey, store, relay;
 
@@ -104,10 +105,9 @@ function stop() {
   log("Stopped");
 }
 
-$("login").onsubmit = async (event) => {
-  event.preventDefault();
+async function login(nsec) {
   try {
-    const key = decodeKey($("nsec").value.trim(), "nsec");
+    const key = decodeKey(nsec, "nsec");
     const publicKey = NostrTools.getPublicKey(key);
     const opened = await EventStore.open(publicKey);
     [secretKey, pubkey, store] = [key, publicKey, opened];
@@ -119,15 +119,22 @@ $("login").onsubmit = async (event) => {
     applySettings();
     showRunning(false);
     await showCount();
+    localStorage.setItem(NSEC_KEY, nsec);
     $("login").hidden = true;
     $("main").hidden = false;
   } catch (error) {
     $("login-error").textContent = error.message;
   }
+}
+
+$("login").onsubmit = (event) => {
+  event.preventDefault();
+  login($("nsec").value.trim());
 };
 
 $("logout").onclick = () => {
   stop();
+  localStorage.removeItem(NSEC_KEY);
   store.close();
   secretKey = pubkey = store = undefined;
   $("log").replaceChildren();
@@ -150,3 +157,7 @@ $("copy").onclick = async () => {
   $("copy").textContent = "Copied";
   setTimeout(() => ($("copy").textContent = "Copy"), 1500);
 };
+
+// Stay logged in across sessions, until Logout.
+const savedNsec = localStorage.getItem(NSEC_KEY);
+if (savedNsec) login(savedNsec);
